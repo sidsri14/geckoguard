@@ -14,6 +14,13 @@ GeckoGuard prevents autonomous AI agents from executing bad, manipulated, or rug
 - Connects to Solana Mainnet JSON-RPC (`getAccountInfo` with `jsonParsed` encoding) to inspect live SPL token mint state (`mintAuthority`, `freezeAuthority`, `decimals`, `supply`, `isInitialized`, and exact `context.slot`).
 - Supports Phantom/Solflare wallet connection (`window.solana`) in the live web dashboard.
 
+## Screenshots
+
+![Overview](docs/screenshots/01-overview.png)
+![Live Dashboard ALLOW](docs/screenshots/02-live-allow.png)
+![CLI BLOCK Guardrail](docs/screenshots/03-cli-block.png)
+![MCP Server and Tests](docs/screenshots/04-mcp-tests.png)
+
 ## Setup & Usage
 ```bash
 cp .env.example .env
