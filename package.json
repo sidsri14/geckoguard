@@ -1,0 +1,15 @@
+{
+  "name": "geckoguard",
+  "version": "1.0.0",
+  "description": "Solana Agentic Trade & Token Due-Diligence Guardrail powered by CoinGecko API and Solana Mainnet RPC",
+  "type": "module",
+  "bin": {
+    "geckoguard": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node src/cli.mjs",
+    "mcp": "node src/mcp.mjs"
+  },
+  "license": "MIT"
+}

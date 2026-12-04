@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeckoGuard — Solana Agentic Trade & Token Guardrail</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --border: #233044;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #3fb950;
+      --amber: #d29922;
+      --red: #f85149;
+      --accent: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.7rem; }
+    .badge { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: #1c2738; border: 1px solid var(--border); color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: #1a2332; color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101c; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input {
+      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0d131d; color: var(--text); font-family: monospace; font-size: 0.9rem;
+    }
+    .verdict { font-size: 1.35rem; font-weight: 800; padding: 6px 14px; border-radius: 8px; display: inline-block; }
+    .ALLOW { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid var(--green); }
+    .WARN { background: rgba(210,153,34,0.15); color: var(--amber); border: 1px solid var(--amber); }
+    .BLOCK { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid var(--red); }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+    .metric { background: #0d131d; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .metric .k { font-size: 0.78rem; color: var(--muted); }
+    .metric .v { font-size: 1.05rem; font-weight: 700; margin-top: 4px; word-break: break-all; }
+    .flag { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0d131d; margin-top: 8px; }
+    footer { font-size: 0.82rem; color: var(--muted); margin-top: 24px; text-align: center; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>GeckoGuard</h1>
+        <div style="color: var(--muted); font-size: 0.92rem;">Grounded Solana Agentic Trade &amp; Token Due-Diligence Guardrail</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge">Solana Mainnet + CoinGecko API</span>
+        <button id="walletBtn">Connect Solana Wallet</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="presets">
+        <button onclick="setPreset('JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN')">JUP</button>
+        <button onclick="setPreset('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')">BONK</button>
+        <button onclick="setPreset('4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R')">RAY</button>
+        <button onclick="setPreset('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')">USDC</button>
+        <button onclick="setPreset('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm')">WIF</button>
+      </div>
+      <div class="grid">
+        <div style="grid-column: span 2;">
+          <label>Solana SPL Mint Address</label>
+          <input id="mint" value="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" />
+        </div>
+        <div>
+          <label>Proposed Quote Price (USD, optional)</label>
+          <input id="quote" placeholder="e.g. 0.25" />
+        </div>
+        <div>
+          <label>Max Allowed Deviation (%)</label>
+          <input id="maxDev" value="2.0" />
+        </div>
+      </div>
+      <div style="margin-top: 14px; display:flex; gap:10px; align-items:center;">
+        <button class="primary" onclick="runAudit()">Run Live Guardrail Audit</button>
+        <span id="status" style="color:var(--muted); font-size:0.88rem;"></span>
+      </div>
+    </div>
+
+    <div id="result" class="card" style="display:none;"></div>
+
+    <footer>
+      Data provided by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> &amp; Solana Mainnet JSON-RPC.
+      Open-source MIT &mdash; <a href="https://github.com/sidsri14/geckoguard" target="_blank" rel="noopener">github.com/sidsri14/geckoguard</a>.
+    </footer>
+  </div>
+
+  <script>
+    function setPreset(mint) {
+      document.getElementById("mint").value = mint;
+      runAudit();
+    }
+
+    document.getElementById("walletBtn").addEventListener("click", async () => {
+      const provider = window.solana || window.phantom?.solana;
+      if (!provider) {
+        alert("No Solana wallet extension (Phantom/Solflare) detected in this browser.");
+        return;
+      }
+      try {
+        const resp = await provider.connect();
+        document.getElementById("walletBtn").textContent = "Wallet: " + resp.publicKey.toString().slice(0, 6) + "...";
+      } catch (e) {
+        alert("Wallet connection cancelled: " + e.message);
+      }
+    });
+
+    async function runAudit() {
+      const mint = document.getElementById("mint").value.trim();
+      const quoteRaw = document.getElementById("quote").value.trim();
+      const maxDev = Number(document.getElementById("maxDev").value || 2.0);
+      const status = document.getElementById("status");
+      const out = document.getElementById("result");
+      status.textContent = "Querying CoinGecko + Solana Mainnet RPC...";
+
+      try {
+        const [cgRes, rpcRes] = await Promise.all([
+          fetch(`https://api.coingecko.com/api/v3/coins/solana/contract/${encodeURIComponent(mint)}`),
+          fetch("https://api.mainnet-beta.solana.com", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getAccountInfo", params: [mint, { encoding: "jsonParsed" }] })
+          })
+        ]);
+
+        const cgJson = cgRes.ok ? await cgRes.json() : null;
+        const rpcJson = await rpcRes.json();
+        const info = rpcJson.result?.value?.data?.parsed?.info || null;
+        const slot = rpcJson.result?.context?.slot || "unknown";
+
+        const spot = cgJson?.market_data?.current_price?.usd ?? null;
+        const vol = cgJson?.market_data?.total_volume?.usd ?? 0;
+        const mcap = cgJson?.market_data?.market_cap?.usd ?? null;
+        const chg = cgJson?.market_data?.price_change_percentage_24h ?? null;
+
+        const flags = [];
+        let score = 100;
+        if (!info?.isInitialized) { flags.push({ s: "BLOCK", c: "INVALID_SOLANA_MINT", d: "Not an initialized SPL token mint." }); score -= 60; }
+        if (info?.mintAuthority) { flags.push({ s: "BLOCK", c: "MINT_AUTHORITY_ACTIVE", d: `Active mintAuthority: ${info.mintAuthority}` }); score -= 40; }
+        if (info?.freezeAuthority) { flags.push({ s: "WARN", c: "FREEZE_AUTHORITY_ACTIVE", d: `Active freezeAuthority: ${info.freezeAuthority}` }); score -= 20; }
+        if (spot === null) { flags.push({ s: "BLOCK", c: "UNLISTED_ON_COINGECKO", d: "No CoinGecko market price found." }); score -= 50; }
+        if (spot !== null && vol < 50000) { flags.push({ s: "WARN", c: "LOW_24H_VOLUME", d: `24h volume $${vol.toLocaleString()} < $50,000.` }); score -= 15; }
+        if (quoteRaw !== "" && spot > 0) {
+          const q = Number(quoteRaw);
+          const dev = ((q - spot) / spot) * 100;
+          if (Math.abs(dev) > maxDev) {
+            flags.push({ s: "BLOCK", c: "PRICE_DEVIATION_EXCEEDED", d: `Quote $${q} deviates ${dev.toFixed(2)}% from CoinGecko $${spot} (limit ±${maxDev}%).` });
+            score -= 40;
+          }
+        }
+        score = Math.max(0, score);
+        const verdict = flags.some(f => f.s === "BLOCK") ? "BLOCK" : flags.some(f => f.s === "WARN") ? "WARN" : "ALLOW";
+
+        out.style.display = "block";
+        out.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 style="margin:0;">${cgJson?.name || "Unknown Token"} (${(cgJson?.symbol || "?").toUpperCase()})</h2>
+              <div style="color:var(--muted); font-size:0.85rem;">Solana Slot: ${slot} | Decimals: ${info?.decimals ?? "?"}</div>
+            </div>
+            <div class="verdict ${verdict}">${verdict} &bull; ${score}/100</div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><div class="k">CoinGecko Spot Price</div><div class="v">${spot !== null ? "$" + spot : "N/A"}</div></div>
+            <div class="metric"><div class="k">24h Volume</div><div class="v">${vol ? "$" + Number(vol).toLocaleString() : "N/A"}</div></div>
+            <div class="metric"><div class="k">Market Cap</div><div class="v">${mcap ? "$" + Number(mcap).toLocaleString() : "N/A"}</div></div>
+            <div class="metric"><div class="k">24h Change</div><div class="v">${chg !== null ? chg.toFixed(2) + "%" : "N/A"}</div></div>
+            <div class="metric"><div class="k">Mint Authority</div><div class="v">${info?.mintAuthority ? "ACTIVE" : "Revoked (null)"}</div></div>
+            <div class="metric"><div class="k">Freeze Authority</div><div class="v">${info?.freezeAuthority ? "ACTIVE" : "Revoked (null)"}</div></div>
+          </div>
+          <div style="margin-top:16px;">
+            <strong>Policy Flags (${flags.length})</strong>
+            ${flags.length === 0 ? '<div class="flag">No risk flags triggered.</div>' : flags.map(f => `<div class="flag"><strong>[${f.s}] ${f.c}</strong>: ${f.d}</div>`).join("")}
+          </div>
+          <div style="margin-top:12px; font-size:0.82rem; color:var(--muted);">
+            Citation: ${cgJson ? `<a href="https://www.coingecko.com/en/coins/${cgJson.id}" target="_blank" rel="noopener">CoinGecko (${cgJson.id})</a>` : "CoinGecko"} &bull; Solana Mainnet RPC slot ${slot}
+          </div>
+        `;
+        status.textContent = "Audit complete.";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
