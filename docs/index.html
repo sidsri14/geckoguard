@@ -135,7 +135,7 @@
       try {
         const [cgRes, rpcRes] = await Promise.all([
           fetch(`https://api.coingecko.com/api/v3/coins/solana/contract/${encodeURIComponent(mint)}`),
-          fetch("https://api.mainnet-beta.solana.com", {
+          fetch("https://solana-rpc.publicnode.com", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getAccountInfo", params: [mint, { encoding: "jsonParsed" }] })
