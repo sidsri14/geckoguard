@@ -102,6 +102,7 @@ export function evaluateGuardrail({
   tradeAmountUsd = null,
   maxDeviationPct = 2.0,
   minDailyVolumeUsd = 50000,
+  minPoolReserveUsd = 25000,
 }) {
   const flags = [];
   let score = 100;
@@ -167,6 +168,26 @@ export function evaluateGuardrail({
         detail: `24h price change is ${cgData.priceChange24hPct.toFixed(2)}%.`,
       });
       score -= 10;
+    }
+
+    if (Array.isArray(cgData.topPools) && cgData.topPools.length > 0) {
+      const maxReserve = Math.max(...cgData.topPools.map((p) => Number(p.reserveUsd || 0)));
+      if (maxReserve < minPoolReserveUsd) {
+        flags.push({
+          code: "THIN_DEX_POOL_RESERVE",
+          severity: "WARN",
+          detail: `Deepest Solana DEX pool reserve ($${Math.round(maxReserve).toLocaleString("en-US")}) is below $${minPoolReserveUsd.toLocaleString("en-US")}.`,
+        });
+        score -= 15;
+      }
+      if (tradeAmountUsd !== null && maxReserve > 0 && tradeAmountUsd > maxReserve * 0.1) {
+        flags.push({
+          code: "TRADE_EXCEEDS_10PCT_POOL_RESERVE",
+          severity: "BLOCK",
+          detail: `Proposed trade ($${tradeAmountUsd}) exceeds 10% of deepest Solana DEX pool reserve ($${Math.round(maxReserve).toLocaleString("en-US")}).`,
+        });
+        score -= 35;
+      }
     }
   }
 

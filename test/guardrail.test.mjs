@@ -85,3 +85,13 @@ test("BLOCK when token is unlisted on CoinGecko", () => {
   assert.equal(res.verdict, "BLOCK");
   assert.ok(res.flags.some((f) => f.code === "UNLISTED_ON_COINGECKO"));
 });
+
+test("BLOCK when trade exceeds 10% of deepest Solana DEX pool reserve", () => {
+  const res = evaluateGuardrail({
+    cgData: { ...cleanCg, topPools: [{ name: "TEST / SOL", reserveUsd: 40000, volume24hUsd: 80000 }] },
+    solanaInfo: cleanSolana,
+    tradeAmountUsd: 10000,
+  });
+  assert.equal(res.verdict, "BLOCK");
+  assert.ok(res.flags.some((f) => f.code === "TRADE_EXCEEDS_10PCT_POOL_RESERVE"));
+});

@@ -60,6 +60,12 @@ async function main() {
     console.log(`Proposed Quote: $${proposedPriceUsd} (Deviation: ${result.metrics.deviationPct}%)`);
   }
   console.log(`24h Volume: ${result.metrics.volume24hUsd !== null ? `$${Number(result.metrics.volume24hUsd).toLocaleString("en-US")}` : "N/A"}`);
+  if (Array.isArray(cgData.topPools) && cgData.topPools.length > 0) {
+    console.log(`Top Solana DEX Pools (${cgData.topPools.length}):`);
+    for (const p of cgData.topPools) {
+      console.log(`  * ${p.name}: reserve $${Math.round(p.reserveUsd).toLocaleString("en-US")}, 24h vol $${Math.round(p.volume24hUsd).toLocaleString("en-US")}`);
+    }
+  }
   console.log(`Mint Authority: ${result.metrics.mintAuthority || "Revoked (null)"}`);
   console.log(`Freeze Authority: ${result.metrics.freezeAuthority || "Revoked (null)"}`);
   console.log(`Flags (${result.flags.length}):`);
